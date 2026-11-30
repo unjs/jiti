@@ -1,9 +1,11 @@
+import { existsSync } from "node:fs";
 import { resolveAlias } from "pathe/utils";
 import { fileURLToPath, resolvePathSync } from "mlly";
 import { join, dirname } from "pathe";
 import type { Context, JitiResolveOptions } from "./types";
 import { isDir } from "./utils";
 
+const RELATIVE_RE = /^\.\.?[\\/]/;
 const JS_EXT_RE = /\.(c|m)?j(sx?)$/;
 const TS_EXT_RE = /\.(c|m)?t(sx?)$/;
 
@@ -46,6 +48,25 @@ export function jitiResolve(
   let parentURL = options?.parentURL || ctx.url;
   if (isDir(parentURL)) {
     parentURL = join(parentURL as string, "_index.js");
+  }
+
+  // Fast path for TypeScript-style `./foo.js` imports of `./foo.ts`, which
+  // would otherwise probe every condition/extension set before reaching the
+  // `.ts` fallback below. An existing `./foo.js` file or directory wins.
+  if (
+    RELATIVE_RE.test(id) &&
+    JS_EXT_RE.test(id) &&
+    !relativeTargetExists(parentURL, id)
+  ) {
+    resolved = tryNativeRequireResolve(
+      ctx,
+      id.replace(JS_EXT_RE, ".$1t$2"),
+      parentURL,
+      options,
+    );
+    if (resolved) {
+      return resolved;
+    }
   }
 
   // Try resolving with ESM compatible Node.js resolution in async context
@@ -121,5 +142,15 @@ function tryNativeRequireResolve(
     });
   } catch {
     // Ignore errors
+  }
+}
+
+// Non-file parent URLs (e.g. `data:`, `http:`) make `fileURLToPath` throw;
+// treat them as existing so the fast path is skipped cleanly.
+function relativeTargetExists(parentURL: URL | string, id: string): boolean {
+  try {
+    return existsSync(join(dirname(fileURLToPath(parentURL)), id));
+  } catch {
+    return true;
   }
 }

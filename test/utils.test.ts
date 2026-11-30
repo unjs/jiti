@@ -41,3 +41,31 @@ describe("utils", () => {
     });
   });
 });
+
+describe("esmResolve", () => {
+  it("does not throw for non-file parent URLs in try mode", async () => {
+    const { createJiti } = await import("../lib/jiti.mjs");
+    const jiti = createJiti(import.meta.url);
+    for (const href of ["data:text/javascript,", "http://example.com/a.js"]) {
+      const parentURL = new URL(href) as any;
+      expect(jiti.esmResolve("./missing.js", { parentURL, try: true })).toBe(
+        undefined,
+      );
+    }
+  });
+
+  it("resolves relative .js/.mjs specifiers to .ts/.mts while keeping existing .js files and dirs", async () => {
+    const { createJiti } = await import("../lib/jiti.mjs");
+    const jiti = createJiti(import.meta.url);
+    const parentURL = new URL(
+      "fixtures/ts-js-ext/index.ts",
+      import.meta.url,
+    ) as any;
+    expect(jiti.esmResolve("./a.js", { parentURL })).toMatch(/[/\\]a\.ts$/);
+    expect(jiti.esmResolve("./b.js", { parentURL })).toMatch(/[/\\]b\.js$/);
+    expect(jiti.esmResolve("./c.mjs", { parentURL })).toMatch(/[/\\]c\.mts$/);
+    expect(jiti.esmResolve("./dir.js", { parentURL })).toMatch(
+      /[/\\]dir\.js[/\\]index\.ts$/,
+    );
+  });
+});
