@@ -15,6 +15,21 @@ test("normalizes plain filesystem parent paths to file URLs", () => {
     }),
     "file:///C:/path/to/exists.js",
   );
+  assert.equal(
+    jiti.esmResolve("./exists.js", {
+      parentURL: "C:/tmp/app#1/caller.mjs",
+    }),
+    "file:///C:/tmp/app%231/exists.js",
+  );
+});
+
+test("preserves single-slash file URLs", () => {
+  assert.equal(
+    jiti.esmResolve("./exists.js", {
+      parentURL: "file:/C:/tmp/caller.mjs",
+    }),
+    "file:///C:/tmp/exists.js",
+  );
 });
 
 // Mostly broken because default type is set to commonjs in fixtures root
