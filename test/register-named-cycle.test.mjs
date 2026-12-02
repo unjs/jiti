@@ -95,3 +95,20 @@ console.log(second);
   });
   assert.equal(await run(dir, "main.mjs"), "first: boom\nsecond: boom");
 });
+
+test("jiti/register exposes Unicode export names", async () => {
+  const dir = await makeProject({
+    "unicode.ts": "export const café = 3;\n",
+    "main.mjs": 'import { café } from "./unicode.ts";\nconsole.log(café);\n',
+  });
+  assert.equal(await run(dir, "main.mjs"), "3");
+});
+
+test("jiti/register keeps a module that replaces module.exports with null loadable", async () => {
+  const dir = await makeProject({
+    "null.ts": "export const value = 1;\nmodule.exports = null;\n",
+    "main.mjs":
+      'import exported, { value } from "./null.ts";\nconsole.log(exported, value);\n',
+  });
+  assert.equal(await run(dir, "main.mjs"), "null undefined");
+});
