@@ -1,3 +1,4 @@
+import assert from "node:assert";
 import { readdir } from "node:fs/promises";
 import { test } from "node:test";
 
@@ -37,3 +38,11 @@ for (const fixture of fixtures) {
     await jiti.import("../fixtures/" + fixture);
   });
 }
+
+test("esmResolve resolves relative ids from parentURL without a Node flag", () => {
+  const parent = new URL("../fixtures/", import.meta.url);
+  assert.equal(
+    jiti.esmResolve("./package.json", { parentURL: parent }),
+    new URL("./package.json", parent).href,
+  );
+});
