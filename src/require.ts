@@ -11,7 +11,7 @@ import { evalModule } from "./eval";
 export function jitiRequire(
   ctx: Context,
   id: string,
-  opts: JitiResolveOptions & { async: boolean },
+  opts: JitiResolveOptions & { async: boolean; isMain?: boolean },
 ) {
   const cache = ctx.parentCache || {};
 
@@ -154,6 +154,7 @@ export function jitiRequire(
     ext,
     cache,
     async: opts.async,
+    isMain: opts.isMain,
   });
 }
 

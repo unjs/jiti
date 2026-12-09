@@ -21,7 +21,7 @@ import { transform } from "./transform";
 export function evalModule(
   ctx: Context,
   source: string,
-  evalOptions: EvalModuleOptions = {},
+  evalOptions: EvalModuleOptions & { isMain?: boolean } = {},
 ): any {
   // Resolve options
   const id =
@@ -117,6 +117,7 @@ export function evalModule(
     ctx.opts,
     {
       parentModule: mod,
+      mainModule: evalOptions.isMain ? mod : ctx.mainModule,
       parentCache: cache,
       nativeImport: ctx.nativeImport,
       onError: ctx.onError,
