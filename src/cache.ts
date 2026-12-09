@@ -1,7 +1,7 @@
 import type { Context, TransformOptions } from "./types";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join, basename, resolve } from "pathe";
+import { dirname, join, basename } from "pathe";
 import { filename } from "pathe/utils";
 import { debug, isWritable, hash } from "./utils";
 
@@ -69,8 +69,8 @@ export function prepareCacheDir(ctx: Context) {
 }
 
 export function getCacheDir(ctx: Context) {
-  const nmDir = ctx.filename && resolve(ctx.filename, "../node_modules");
-  if (nmDir && existsSync(nmDir)) {
+  const nmDir = ctx.filename && findNodeModules(dirname(ctx.filename));
+  if (nmDir && isWritable(nmDir)) {
     return join(nmDir, ".cache/jiti");
   }
 
@@ -92,4 +92,18 @@ export function getCacheDir(ctx: Context) {
   }
 
   return join(_tmpDir, "jiti");
+}
+
+function findNodeModules(dir: string): string | undefined {
+  while (true) {
+    const nmDir = join(dir, "node_modules");
+    if (existsSync(nmDir)) {
+      return nmDir;
+    }
+    const parent = dirname(dir);
+    if (parent === dir) {
+      return;
+    }
+    dir = parent;
+  }
 }
