@@ -16,6 +16,7 @@ export default function importMetaResolvePlugin(_ctx: any) {
               node.object.type === "MetaProperty" &&
               node.object.meta.name === "import" &&
               node.object.property.name === "meta" &&
+              !node.computed &&
               node.property.type === "Identifier" &&
               node.property.name === "resolve"
             ) {

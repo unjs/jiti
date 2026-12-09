@@ -36,6 +36,7 @@ export default function importMetaEnvPlugin({ template, types }: any) {
         const parentNodeObjMeta = parentNode.object as MetaProperty;
 
         if (
+          !parentNode.computed &&
           parentNodeObjMeta.meta.name === "import" &&
           parentNodeObjMeta.property.name === "meta" &&
           (parentNode.property as Identifier).name === "env"
