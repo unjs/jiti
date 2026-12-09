@@ -144,6 +144,18 @@ export function jitiRequire(
     }
   }
 
+  // Native ESM fast path: a file already handed to Node ESM is imported once
+  // per process, so a further edge to it can only observe the same module.
+  // Reuse its promise instead of reading the source and re-deciding
+  // (see Context.nativeImports). Sync require cannot reuse an ESM import.
+  if (opts.async) {
+    const nativePromise = ctx.nativeImports.get(filename);
+    if (nativePromise) {
+      debug(ctx, "[native]", "[import]", "[hit]", filename);
+      return nativePromise;
+    }
+  }
+
   // Read source
   const source = readFileSync(filename, "utf8");
 

@@ -72,9 +72,21 @@ export function evalModule(
     );
 
     if (evalOptions.async) {
-      return Promise.resolve(
-        nativeImportOrRequire(ctx, filename, evalOptions.async),
-      ).catch((error: any) => {
+      let nativePromise = ctx.nativeImports.get(filename);
+      if (!nativePromise) {
+        nativePromise = Promise.resolve(
+          nativeImportOrRequire(ctx, filename, evalOptions.async),
+        );
+        ctx.nativeImports.set(filename, nativePromise);
+        // Do not let a failure stick: the fallback below still honors
+        // moduleCache and must be decided per call.
+        nativePromise.catch(() => {
+          if (ctx.nativeImports.get(filename) === nativePromise) {
+            ctx.nativeImports.delete(filename);
+          }
+        });
+      }
+      return nativePromise.catch((error: any) => {
         debug(ctx, "Native import error:", error);
         debug(ctx, "[fallback]", filename);
         return evalModule(ctx, source, {
@@ -119,6 +131,7 @@ export function evalModule(
       parentModule: mod,
       parentCache: cache,
       nativeImport: ctx.nativeImport,
+      nativeImports: ctx.nativeImports,
       onError: ctx.onError,
       createRequire: ctx.createRequire,
     },

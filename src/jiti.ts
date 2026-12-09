@@ -32,7 +32,7 @@ export default function createJiti(
     | "nativeImport"
     | "onError"
     | "createRequire"
-  >,
+  > & { nativeImports?: Context["nativeImports"] },
   isNested = false,
 ): Jiti {
   // Resolve options
@@ -116,6 +116,7 @@ export default function createJiti(
     parentModule: parentContext.parentModule,
     parentCache: parentContext.parentCache,
     nativeImport: parentContext.nativeImport,
+    nativeImports: parentContext.nativeImports || new Map(),
     createRequire: parentContext.createRequire,
   };
 
