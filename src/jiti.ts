@@ -28,6 +28,7 @@ export default function createJiti(
   parentContext: Pick<
     Context,
     | "parentModule"
+    | "mainModule"
     | "parentCache"
     | "nativeImport"
     | "onError"
@@ -114,6 +115,7 @@ export default function createJiti(
     nativeRequire,
     onError: parentContext.onError,
     parentModule: parentContext.parentModule,
+    mainModule: parentContext.mainModule,
     parentCache: parentContext.parentCache,
     nativeImport: parentContext.nativeImport,
     createRequire: parentContext.createRequire,
@@ -147,7 +149,7 @@ export default function createJiti(
     {
       cache: opts.moduleCache ? nativeRequire.cache : Object.create(null),
       extensions: nativeRequire.extensions,
-      main: nativeRequire.main,
+      main: ctx.mainModule ?? nativeRequire.main,
       options: opts,
       resolve: Object.assign(
         function resolve(path: string, options?: NodeJS.RequireResolveOptions) {

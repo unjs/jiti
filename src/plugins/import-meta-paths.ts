@@ -8,6 +8,7 @@ import { fileURLToPath, pathToFileURL } from "mlly";
 // Modifications
 // 1. Inlines resolved filename into the code when possible instead of injecting a require
 // 2. Add support for import.meta.dirname and import.meta.filename
+// 3. Add support for import.meta.main
 
 export default function importMetaPathsPlugin(
   _ctx: any,
@@ -20,6 +21,7 @@ export default function importMetaPathsPlugin(
         const metaUrls: Array<NodePath<MemberExpression>> = [];
         const metaDirnames: Array<NodePath<MemberExpression>> = [];
         const metaFilenames: Array<NodePath<MemberExpression>> = [];
+        const metaMains: Array<NodePath<MemberExpression>> = [];
 
         path.traverse({
           MemberExpression(memberExpPath) {
@@ -42,6 +44,10 @@ export default function importMetaPathsPlugin(
                 }
                 case "filename": {
                   metaFilenames.push(memberExpPath);
+                  break;
+                }
+                case "main": {
+                  metaMains.push(memberExpPath);
                   break;
                 }
               }
@@ -82,6 +88,17 @@ export default function importMetaPathsPlugin(
                 : "__filename"
             }` as Statement,
           );
+        }
+
+        // Update import.meta.main (skipped if `require` or `module` is shadowed)
+        for (const metaMain of metaMains) {
+          if (
+            metaMain.scope.hasBinding("require") ||
+            metaMain.scope.hasBinding("module")
+          ) {
+            continue;
+          }
+          metaMain.replaceWith(smart.ast`require.main === module` as Statement);
         }
       },
     },

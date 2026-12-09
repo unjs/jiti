@@ -176,6 +176,15 @@ export interface JitiOptions {
   cacheVersion?: string;
 
   /**
+   * Treat modules evaluated directly by this instance as the main entry, so
+   * `require.main === module` and `import.meta.main` are `true` inside them.
+   * Used by the jiti CLI.
+   *
+   * @internal
+   */
+  entry?: boolean;
+
+  /**
    * Supported extensions to resolve.
    *
    * @default [".js", ".mjs", ".cjs", ".ts", ".tsx", ".mts", ".cts", ".mtsx", ".ctsx", ".json"]

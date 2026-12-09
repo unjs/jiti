@@ -112,11 +112,14 @@ export function evalModule(
     }
   }
 
+  const isEntry = ctx.opts.entry && !ctx.parentModule && !ctx.mainModule;
+
   const _jiti = createJiti(
     filename,
     ctx.opts,
     {
       parentModule: mod,
+      mainModule: isEntry ? mod : ctx.mainModule,
       parentCache: cache,
       nativeImport: ctx.nativeImport,
       onError: ctx.onError,
