@@ -32,6 +32,12 @@ export default function importMetaPathsPlugin(
               node.property.type === "Identifier"
             ) {
               switch (node.property.name) {
+                case "main": {
+                  memberExpPath.replaceWith(
+                    smart.ast`require.main === module` as Statement,
+                  );
+                  break;
+                }
                 case "url": {
                   metaUrls.push(memberExpPath);
                   break;

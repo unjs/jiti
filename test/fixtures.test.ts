@@ -3,6 +3,22 @@ import { x } from "tinyexec";
 import { describe, it, expect } from "vitest";
 import fg from "fast-glob";
 
+describe("CLI entry scripts", () => {
+  it.each(["cts", "mts"])("marks only the entry script in .%s", async (ext) => {
+    const cli = resolve(__dirname, "../lib/jiti-cli.mjs");
+    const entry = resolve(__dirname, "cli-entry", `entry.${ext}`);
+    const { stdout, stderr } = await x(process.execPath, [cli, entry], {
+      nodeOptions: { env: { ...process.env, JITI_FS_CACHE: "false" } },
+    });
+
+    expect(stderr).toBe("");
+    expect(stdout.trim().split(/\r?\n/)).toEqual([
+      "dependency: false",
+      "entry: true",
+    ]);
+  });
+});
+
 describe("fixtures", async () => {
   const jitiPath = resolve(__dirname, "../lib/jiti-cli.mjs");
 

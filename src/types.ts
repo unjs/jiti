@@ -13,6 +13,7 @@ export interface Context {
   filename: string;
   url: string;
   parentModule?: NodeModule;
+  mainModule?: NodeModule;
   parentCache?: ModuleCache;
   nativeImport?: (id: string) => Promise<any>;
   onError?: (error: Error) => void;
