@@ -120,11 +120,19 @@ Enable verbose logging. You can use `JITI_DEBUG=1 <your command>` to enable it.
 
 - Type: Boolean | String
 - Default: `true`
-- Environment variable: `JITI_FS_CACHE`
+- Environment variable: `JITI_FS_CACHE` (Boolean only)
 
 Filesystem source cache (enabled by default)
 
-By default (when is `true`), jiti uses `node_modules/.cache/jiti` (if exists) or `{TMP_DIR}/jiti`.
+By default (when set to `true`), jiti uses `node_modules/.cache/jiti` (if exists) or `{TMP_DIR}/jiti`.
+
+Use `JITI_FS_CACHE=false` to disable the filesystem cache or `JITI_FS_CACHE=true` to enable it with the default location. To use a custom cache directory, pass a string as the JavaScript `fsCache` option instead; the environment variable does not accept a directory path.
+
+```js
+import { createJiti } from "jiti";
+
+const jiti = createJiti(import.meta.url, { fsCache: "./.cache/jiti" });
+```
 
 **Note:** It is recommended that this option be enabled for better performance.
 
