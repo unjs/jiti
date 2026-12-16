@@ -1,8 +1,26 @@
 import { afterEach, describe, beforeEach, it, expect, vi } from "vitest";
 import { isWindows } from "std-env";
 import { getCacheDir } from "../src/cache";
+import { createJiti } from "../lib/jiti.mjs";
 
 describe("utils", () => {
+  it("resolves extensionless JSX when enabled through options", () => {
+    vi.stubEnv("JITI_JSX", "false");
+    try {
+      const jiti = createJiti(import.meta.url, { jsx: true });
+      expect(jiti.resolve("./fixtures/jsx/react")).toBe(
+        jiti.resolve("./fixtures/jsx/react.jsx"),
+      );
+      const explicit = createJiti(import.meta.url, {
+        jsx: true,
+        extensions: [".ts"],
+      });
+      expect(() => explicit.resolve("./fixtures/jsx/react")).toThrow();
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   describe.skipIf(isWindows)("getCacheDir", () => {
     const cwd = "/cwd";
     const notCwd = `${cwd}__NOT__`;
