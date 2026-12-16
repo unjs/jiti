@@ -1,6 +1,7 @@
 import type { JitiOptions } from "./types";
 
 export function resolveJitiOptions(userOptions: JitiOptions): JitiOptions {
+  const jsx = userOptions.jsx ?? _booleanEnv("JITI_JSX", false);
   const jitiDefaults: JitiOptions = {
     fsCache: _booleanEnv("JITI_FS_CACHE", _booleanEnv("JITI_CACHE", true)),
     rebuildFsCache: _booleanEnv("JITI_REBUILD_FS_CACHE", false),
@@ -27,7 +28,7 @@ export function resolveJitiOptions(userOptions: JitiOptions): JitiOptions {
     transformModules: _jsonEnv<string[]>("JITI_TRANSFORM_MODULES", []),
     tryNative: _jsonEnv<boolean>("JITI_TRY_NATIVE", "Bun" in globalThis),
     esmEvalTempFile: _booleanEnv("JITI_ESM_EVAL_TEMP_FILE", false),
-    jsx: _booleanEnv("JITI_JSX", false),
+    jsx,
     tsconfigPaths: _jsonEnv<boolean | string>(
       "JITI_TSCONFIG_PATHS",
       false,
@@ -35,7 +36,7 @@ export function resolveJitiOptions(userOptions: JitiOptions): JitiOptions {
     ),
   };
 
-  if (jitiDefaults.jsx) {
+  if (jsx) {
     jitiDefaults.extensions!.push(".jsx", ".tsx");
   }
 
