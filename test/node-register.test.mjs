@@ -15,6 +15,9 @@ for (const fixture of fixtures) {
       fixture === "error-parse" || fixture === "error-runtime";
     if (await shouldReject) {
       assert.rejects(promise);
+    } else if (fixture === "import-meta-resolve") {
+      await promise;
+      assert.match(globalThis.__importMetaResolveFixture, /^file:.*\/dep\.ts$/);
     } else {
       assert.doesNotReject(promise);
     }
