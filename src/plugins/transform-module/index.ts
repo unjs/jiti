@@ -254,6 +254,37 @@ export default declare((api: PluginAPI, options: Options) => {
             },
           );
 
+          const namedExports = new Set<string>();
+          const starExports = new Set<string>();
+          for (const local of meta.local.values()) {
+            for (const name of local.names) {
+              if (name !== "default" && name !== "__esModule") {
+                namedExports.add(name);
+              }
+            }
+          }
+          for (const [source, metadata] of meta.source) {
+            for (const name of metadata.reexports.keys()) {
+              if (name !== "default" && name !== "__esModule") {
+                namedExports.add(name);
+              }
+            }
+            for (const name of metadata.reexportNamespace) {
+              if (name !== "default" && name !== "__esModule") {
+                namedExports.add(name);
+              }
+            }
+            if (metadata.reexportAll) {
+              starExports.add(source);
+            }
+          }
+          if (namedExports.size > 0 || starExports.size > 0) {
+            (this.file.metadata as Record<string, unknown>).jitiExports = {
+              named: [...namedExports],
+              star: [...starExports],
+            };
+          }
+
           for (const [source, metadata] of meta.source) {
             const loadExpr = async
               ? t.awaitExpression(

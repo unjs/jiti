@@ -8,12 +8,16 @@ import { debug } from "./utils";
 import { jitiResolve } from "./resolve";
 import { evalModule } from "./eval";
 
+const JITI_LOADING_SYMBOL = Symbol.for("jiti.loading");
+
 export function jitiRequire(
   ctx: Context,
   id: string,
   opts: JitiResolveOptions & { async: boolean },
 ) {
-  const cache = ctx.parentCache || {};
+  const cache =
+    ctx.parentCache ||
+    (ctx.opts.moduleCache ? {} : Object.assign({}, ctx.jitiCache));
 
   // Check for node:, file:, and data: protocols
   if (id.startsWith("node:")) {
@@ -135,12 +139,18 @@ export function jitiRequire(
 
   // Check for runtime cache
   if (cache[filename]) {
-    return jitiInteropDefault(ctx, cache[filename]?.exports);
+    const cacheEntry = cache[filename];
+    return cacheEntry.loaded
+      ? jitiInteropDefault(ctx, cacheEntry.exports)
+      : cacheEntry.exports;
   }
   if (ctx.opts.moduleCache) {
     const cacheEntry = ctx.nativeRequire.cache[filename];
     if (cacheEntry?.loaded) {
       return jitiInteropDefault(ctx, cacheEntry.exports);
+    }
+    if (cacheEntry && (cacheEntry as any)[JITI_LOADING_SYMBOL]) {
+      return cacheEntry.exports;
     }
   }
 

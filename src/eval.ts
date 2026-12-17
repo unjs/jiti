@@ -18,6 +18,8 @@ import { jitiRequire, nativeImportOrRequire } from "./require";
 import createJiti from "./jiti";
 import { transform } from "./transform";
 
+const JITI_LOADING_SYMBOL = Symbol.for("jiti.loading");
+
 export function evalModule(
   ctx: Context,
   source: string,
@@ -133,6 +135,7 @@ export function evalModule(
   mod.paths = Module._nodeModulePaths(mod.path);
 
   // Set CJS cache before eval
+  (mod as any)[JITI_LOADING_SYMBOL] = true;
   cache[filename] = mod as ModuleCache[string];
   if (ctx.opts.moduleCache) {
     ctx.nativeRequire.cache[filename] = mod;
@@ -159,6 +162,7 @@ export function evalModule(
         ctx.opts.esmEvalTempFile,
       );
     } else {
+      delete cache[filename];
       if (ctx.opts.moduleCache) {
         delete ctx.nativeRequire.cache[filename];
       }
@@ -179,6 +183,7 @@ export function evalModule(
       _jiti.esmResolve,
     );
   } catch (error: any) {
+    delete cache[filename];
     if (ctx.opts.moduleCache) {
       delete ctx.nativeRequire.cache[filename];
     }
@@ -188,6 +193,10 @@ export function evalModule(
   function next() {
     // Check for parse errors
     if (mod.exports && mod.exports.__JITI_ERROR__) {
+      delete cache[mod.filename];
+      if (ctx.opts.moduleCache) {
+        delete ctx.nativeRequire.cache[mod.filename];
+      }
       const { filename, line, column, code, message } =
         mod.exports.__JITI_ERROR__;
       const loc = `${filename}:${line}:${column}`;
@@ -197,6 +206,7 @@ export function evalModule(
     }
 
     // Set as loaded
+    delete (mod as any)[JITI_LOADING_SYMBOL];
     mod.loaded = true;
 
     // interopDefault
@@ -206,7 +216,15 @@ export function evalModule(
     return _exports;
   }
 
-  return evalOptions.async ? Promise.resolve(evalResult).then(next) : next();
+  return evalOptions.async
+    ? Promise.resolve(evalResult).then(next, (error) => {
+        delete cache[filename];
+        if (ctx.opts.moduleCache) {
+          delete ctx.nativeRequire.cache[filename];
+        }
+        ctx.onError!(error);
+      })
+    : next();
 }
 
 function esmEval(

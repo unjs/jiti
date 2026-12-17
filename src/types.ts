@@ -14,6 +14,7 @@ export interface Context {
   url: string;
   parentModule?: NodeModule;
   parentCache?: ModuleCache;
+  jitiCache?: ModuleCache;
   nativeImport?: (id: string) => Promise<any>;
   onError?: (error: Error) => void;
   opts: JitiOptions;

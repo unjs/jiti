@@ -42,7 +42,6 @@ export default function transform(opts: TransformOptions): TransformResult {
       [importMetaEnvPlugin],
       [importMetaResolvePlugin],
       [syntaxClassPropertiesPlugin],
-      [transformExportNamespaceFromPlugin],
       [transformExplicitResourceManagementPlugin],
     ],
   };
@@ -70,13 +69,38 @@ export default function transform(opts: TransformOptions): TransformResult {
     _opts.plugins.push(parameterDecoratorPlugin, syntaxImportAssertionsPlugin);
   }
 
+  _opts.plugins.push([transformExportNamespaceFromPlugin]);
+
   if (opts.babel && Array.isArray(opts.babel.plugins)) {
     _opts.plugins?.push(...opts.babel.plugins);
   }
 
   try {
+    const result = transformSync(opts.source, _opts);
+    let code = result?.code || "";
+    const jitiExports = (
+      result?.metadata as unknown as Record<string, unknown> | undefined
+    )?.jitiExports as { named: string[]; star: string[] } | undefined;
+    if (
+      jitiExports &&
+      (jitiExports.named.length > 0 || jitiExports.star.length > 0)
+    ) {
+      const marker =
+        "/*__JITI_EXPORTS__:" +
+        JSON.stringify(jitiExports).replace(/\*\//g, "*\\u002f") +
+        "*/";
+      if (code.startsWith("#!")) {
+        const nl = code.indexOf("\n");
+        code =
+          nl === -1
+            ? code + "\n" + marker
+            : code.slice(0, nl + 1) + marker + code.slice(nl + 1);
+      } else {
+        code = marker + code;
+      }
+    }
     return {
-      code: transformSync(opts.source, _opts)?.code || "",
+      code,
     };
   } catch (error: any) {
     return {

@@ -5,6 +5,7 @@ import type {
   Context,
   EvalModuleOptions,
   JitiResolveOptions,
+  ModuleCache,
 } from "./types";
 import { platform } from "node:os";
 import { fileURLToPath, pathToFileURL } from "mlly";
@@ -99,6 +100,10 @@ export default function createJiti(
       : filename,
   );
 
+  const jitiCache: ModuleCache = opts.moduleCache
+    ? nativeRequire.cache
+    : Object.create(null);
+
   // Create shared context
   const ctx: Context = {
     filename,
@@ -115,6 +120,7 @@ export default function createJiti(
     onError: parentContext.onError,
     parentModule: parentContext.parentModule,
     parentCache: parentContext.parentCache,
+    jitiCache,
     nativeImport: parentContext.nativeImport,
     createRequire: parentContext.createRequire,
   };
@@ -145,7 +151,7 @@ export default function createJiti(
       return jitiRequire(ctx, id, { async: false });
     },
     {
-      cache: opts.moduleCache ? nativeRequire.cache : Object.create(null),
+      cache: jitiCache,
       extensions: nativeRequire.extensions,
       main: nativeRequire.main,
       options: opts,
