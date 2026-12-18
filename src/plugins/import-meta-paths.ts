@@ -1,6 +1,9 @@
-import { smart } from "@babel/template";
+import { dirname as nativeDirname } from "node:path";
+import { fileURLToPath as nativeFileURLToPath } from "node:url";
+import { expression, smart } from "@babel/template";
 import type { NodePath, PluginObj } from "@babel/core";
-import type { Statement, MemberExpression } from "@babel/types";
+import { cloneNode } from "@babel/types";
+import type { Statement, MemberExpression, MetaProperty } from "@babel/types";
 import { dirname } from "pathe";
 import { fileURLToPath, pathToFileURL } from "mlly";
 
@@ -17,11 +20,30 @@ export default function importMetaPathsPlugin(
     name: "import-meta-paths",
     visitor: {
       Program(path) {
+        const metaObjects: Array<NodePath<MetaProperty>> = [];
+        let needsMetaObject = false;
         const metaUrls: Array<NodePath<MemberExpression>> = [];
         const metaDirnames: Array<NodePath<MemberExpression>> = [];
         const metaFilenames: Array<NodePath<MemberExpression>> = [];
 
         path.traverse({
+          MetaProperty(metaPath) {
+            const { node, parentPath } = metaPath;
+            if (node.meta.name !== "import" || node.property.name !== "meta") {
+              return;
+            }
+            metaObjects.push(metaPath);
+            if (
+              !(
+                (parentPath.isMemberExpression() ||
+                  parentPath.isOptionalMemberExpression()) &&
+                parentPath.node.object === node &&
+                !parentPath.node.computed
+              )
+            ) {
+              needsMetaObject = true;
+            }
+          },
           MemberExpression(memberExpPath) {
             const { node } = memberExpPath;
 
@@ -48,6 +70,28 @@ export default function importMetaPathsPlugin(
             }
           },
         });
+
+        if (needsMetaObject) {
+          const identifier = path.scope.generateUidIdentifier("importMeta");
+          const url = opts.filename && pathToFileURL(opts.filename);
+          const filename = url && nativeFileURLToPath(url);
+          path.scope.push({
+            id: identifier,
+            kind: "const",
+            init: expression.ast`({
+              __proto__: null,
+              url: ${url ? JSON.stringify(url) : "require('url').pathToFileURL(__filename).toString()"},
+              filename: ${filename ? JSON.stringify(filename) : "__filename"},
+              dirname: ${filename ? JSON.stringify(nativeDirname(filename)) : "__dirname"},
+              resolve: jitiESMResolve,
+              env: process.env
+            })`,
+          });
+          for (const meta of metaObjects) {
+            meta.replaceWith(cloneNode(identifier));
+          }
+          return;
+        }
 
         // Update import.meta.url
         for (const meta of metaUrls) {

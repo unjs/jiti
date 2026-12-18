@@ -1,7 +1,50 @@
 import { join, resolve, dirname } from "node:path";
+import { pathToFileURL } from "node:url";
 import { x } from "tinyexec";
 import { describe, it, expect } from "vitest";
 import fg from "fast-glob";
+import { createJiti } from "../lib/jiti.mjs";
+
+it.each([false, true])(
+  "exposes source metadata to helpers (async: %s)",
+  async (async) => {
+    const jiti = createJiti(import.meta.url, {
+      fsCache: false,
+      moduleCache: false,
+    });
+    const filename = resolve(__dirname, "fixtures/import-meta/entry.ts");
+    const source = `
+    function inspect(meta: ImportMeta) {
+      return {
+        url: meta.url,
+        filename: meta.filename,
+        dirname: meta.dirname,
+        resolved: meta.resolve!("./dirname.ts"),
+      };
+    }
+    const key = "filename";
+    export default {
+      ...inspect(import.meta),
+      directUrl: import.meta.url,
+      computedFilename: import.meta[key],
+      shared: import.meta === import.meta,
+    };
+  `;
+
+    const result = await jiti.evalModule(source, { filename, async });
+    expect(result).toMatchObject({
+      default: {
+        url: pathToFileURL(filename).href,
+        filename,
+        dirname: dirname(filename),
+        resolved: pathToFileURL(resolve(dirname(filename), "dirname.ts")).href,
+        directUrl: pathToFileURL(filename).href,
+        computedFilename: filename,
+        shared: true,
+      },
+    });
+  },
+);
 
 describe("fixtures", async () => {
   const jitiPath = resolve(__dirname, "../lib/jiti-cli.mjs");
