@@ -30,6 +30,7 @@ export default function createJiti(
     | "parentModule"
     | "parentCache"
     | "nativeImport"
+    | "nativeImportCache"
     | "onError"
     | "createRequire"
   >,
@@ -116,6 +117,7 @@ export default function createJiti(
     parentModule: parentContext.parentModule,
     parentCache: parentContext.parentCache,
     nativeImport: parentContext.nativeImport,
+    nativeImportCache: parentContext.nativeImportCache || new Map(),
     createRequire: parentContext.createRequire,
   };
 

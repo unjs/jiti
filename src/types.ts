@@ -9,12 +9,18 @@ export type {
   JitiResolveOptions,
 } from "../lib/types";
 
+export type NativeImportCacheEntry = {
+  value: any;
+  raw: boolean;
+};
+
 export interface Context {
   filename: string;
   url: string;
   parentModule?: NodeModule;
   parentCache?: ModuleCache;
   nativeImport?: (id: string) => Promise<any>;
+  nativeImportCache?: Map<string, Promise<NativeImportCacheEntry>>;
   onError?: (error: Error) => void;
   opts: JitiOptions;
   nativeModules: string[];

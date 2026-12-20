@@ -9,14 +9,50 @@ import { hasESMSyntax, pathToFileURL } from "mlly";
 import {
   debug,
   jitiInteropDefault,
+  normalizeWindowsImportId,
   readNearestPackageJSON,
   wrapModule,
 } from "./utils";
-import type { ModuleCache, Context, EvalModuleOptions } from "./types";
+import type {
+  ModuleCache,
+  Context,
+  EvalModuleOptions,
+  NativeImportCacheEntry,
+} from "./types";
 import { jitiResolve } from "./resolve";
 import { jitiRequire, nativeImportOrRequire } from "./require";
 import createJiti from "./jiti";
 import { transform } from "./transform";
+
+export function getCachedNativeImport(
+  ctx: Context,
+  filename: string,
+): Promise<any> | undefined {
+  const cached = ctx.nativeImportCache?.get(filename);
+  if (!cached) {
+    return undefined;
+  }
+  return cached.then((entry) =>
+    entry.raw ? jitiInteropDefault(ctx, entry.value) : entry.value,
+  );
+}
+
+function fallbackToTranspile(
+  ctx: Context,
+  filename: string,
+  source: string,
+  evalOptions: EvalModuleOptions,
+  error: any,
+): Promise<any> {
+  debug(ctx, "Native import error:", error);
+  debug(ctx, "[fallback]", filename);
+  return Promise.resolve(
+    evalModule(ctx, source, {
+      ...evalOptions,
+      forceTranspile: true,
+    }),
+  );
+}
 
 export function evalModule(
   ctx: Context,
@@ -72,16 +108,50 @@ export function evalModule(
     );
 
     if (evalOptions.async) {
-      return Promise.resolve(
-        nativeImportOrRequire(ctx, filename, evalOptions.async),
-      ).catch((error: any) => {
-        debug(ctx, "Native import error:", error);
-        debug(ctx, "[fallback]", filename);
-        return evalModule(ctx, source, {
-          ...evalOptions,
-          forceTranspile: true,
-        });
-      });
+      if (!ctx.nativeImport) {
+        return Promise.resolve(
+          nativeImportOrRequire(ctx, filename, evalOptions.async),
+        ).catch((error: any) =>
+          fallbackToTranspile(ctx, filename, source, evalOptions, error),
+        );
+      }
+      const cached = getCachedNativeImport(ctx, filename);
+      if (cached) {
+        return cached;
+      }
+      const nativeImportCache = ctx.nativeImportCache;
+      const runFallback = (error: any): Promise<NativeImportCacheEntry> => {
+        // Evict failed native loads so retries run fresh and fallbacks are never cached as native.
+        if (nativeImportCache?.get(filename) === entry) {
+          nativeImportCache.delete(filename);
+        }
+        return fallbackToTranspile(
+          ctx,
+          filename,
+          source,
+          evalOptions,
+          error,
+        ).then((value: any) => ({ value, raw: false }));
+      };
+      let nativePromise: Promise<any>;
+      try {
+        nativePromise = Promise.resolve(
+          ctx.nativeImport(normalizeWindowsImportId(filename)),
+        );
+      } catch (error: any) {
+        nativePromise = Promise.reject(error);
+      }
+      const entry: Promise<NativeImportCacheEntry> = nativePromise.then(
+        (value: any) => ({ value, raw: true }),
+        runFallback,
+      );
+      nativeImportCache?.set(filename, entry);
+      return (
+        getCachedNativeImport(ctx, filename) ??
+        entry.then((result) =>
+          result.raw ? jitiInteropDefault(ctx, result.value) : result.value,
+        )
+      );
     } else {
       try {
         return nativeImportOrRequire(ctx, filename, evalOptions.async);
@@ -119,6 +189,7 @@ export function evalModule(
       parentModule: mod,
       parentCache: cache,
       nativeImport: ctx.nativeImport,
+      nativeImportCache: ctx.nativeImportCache,
       onError: ctx.onError,
       createRequire: ctx.createRequire,
     },

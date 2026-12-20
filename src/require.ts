@@ -6,7 +6,7 @@ import { extname } from "pathe";
 import { jitiInteropDefault, normalizeWindowsImportId } from "./utils";
 import { debug } from "./utils";
 import { jitiResolve } from "./resolve";
-import { evalModule } from "./eval";
+import { evalModule, getCachedNativeImport } from "./eval";
 
 export function jitiRequire(
   ctx: Context,
@@ -136,6 +136,12 @@ export function jitiRequire(
   // Check for runtime cache
   if (cache[filename]) {
     return jitiInteropDefault(ctx, cache[filename]?.exports);
+  }
+  if (opts.async && ctx.nativeImport) {
+    const cachedNative = getCachedNativeImport(ctx, filename);
+    if (cachedNative) {
+      return cachedNative;
+    }
   }
   if (ctx.opts.moduleCache) {
     const cacheEntry = ctx.nativeRequire.cache[filename];
