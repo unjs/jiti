@@ -99,7 +99,7 @@
     "@types/babel__helper-plugin-utils": "^7.10.3",
     "@types/babel__template": "^7.4.4",
     "@types/babel__traverse": "^7.28.0",
-    "@types/node": "^25.6.0",
+    "@types/node": "^26.6.12",
     "@typescript/native-preview": "7.0.0-dev.20260505.1",
     "@vitest/coverage-v8": "^4.1.5",
     "acorn": "^8.16.0",
