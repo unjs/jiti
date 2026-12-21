@@ -142,5 +142,10 @@
     "yoctocolors": "^2.1.2",
     "zod": "^4.4.3"
   },
-  "packageManager": "pnpm@10.30.3"
+  "packageManager": "pnpm@10.30.3",
+  "pnpm": {
+    "overrides": {
+      "semver@^6.3.1": "6.3.2"
+    }
+  }
 }
