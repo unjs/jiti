@@ -69,8 +69,8 @@ importers:
         specifier: ^7.20.5
         version: 7.20.5
       '@types/babel__helper-module-imports':
-        specifier: ^7.18.3
-        version: 7.18.3
+        specifier: ^8.0.0
+        version: 8.0.0
       '@types/babel__helper-plugin-utils':
         specifier: ^7.10.3
         version: 7.10.3
@@ -797,8 +797,9 @@ packages:
   '@types/babel__generator@7.27.0':
     resolution: {integrity: sha512-ufFd2Xi92OAVPYsy+P4n7/U7e68fex0+Ee8gSG9KX7eo084CWiQ4sdxktvdl0bOPupXtVJPY19zk6EwWqUQ8lg==}
 
-  '@types/babel__helper-module-imports@7.18.3':
-    resolution: {integrity: sha512-2pyr9Vlriessj2KI85SEF7qma8vA3vzquQMw3wn6kL5lsfjH/YxJ1Noytk4/FJElpYybUbyaC37CVfEgfyme9A==}
+  '@types/babel__helper-module-imports@8.0.0':
+    resolution: {integrity: sha512-OXp+pII4/ExnRF6TLxpnIPnY8QFTNoHpt95up44UnD/Pxtkra5x5QFWFnHVxwmXRS3H6ZaAuN6rJ3EiPDtbZlg==}
+    deprecated: This is a stub types definition. @babel/helper-module-imports provides its own type definitions, so you do not need this installed.
 
   '@types/babel__helper-plugin-utils@7.10.3':
     resolution: {integrity: sha512-FcLBBPXInqKfULB2nvOBskQPcnSMZ0s1Y2q76u9H1NPPWaLcTeq38xBeKfF/RBUECK333qeaqRdYoPSwW7rTNQ==}
@@ -2947,10 +2948,11 @@ snapshots:
     dependencies:
       '@babel/types': 7.29.0
 
-  '@types/babel__helper-module-imports@7.18.3':
+  '@types/babel__helper-module-imports@8.0.0':
     dependencies:
-      '@types/babel__core': 7.20.5
-      '@types/babel__traverse': 7.28.0
+      '@babel/helper-module-imports': 7.28.6
+    transitivePeerDependencies:
+      - supports-color
 
   '@types/babel__helper-plugin-utils@7.10.3':
     dependencies:
