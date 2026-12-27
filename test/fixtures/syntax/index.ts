@@ -18,15 +18,17 @@ obj2.duration ??= 10;
 obj2.speed ??= 20;
 console.log("Logical nullish assignment:", obj2.duration, obj2.speed);
 
-export class User {
+class User {
   #id = 0;
 
   constructor() {
     this.#init();
-    console.log(this.#id);
+    console.log("Private members:", this.#id);
   }
 
   #init() {
-    this.#id = Math.random();
+    this.#id = 1;
   }
 }
+
+new User();
