@@ -42,4 +42,18 @@ export const create = () => new Entity();
     const withOption = await load(true);
     expect(() => withOption()).not.toThrow();
   });
+
+  it("respects the option passed to jiti.transform()", () => {
+    const jiti = createJiti(import.meta.url, { fsCache: join(dir, "cache") });
+    const transform = (transformClassProps?: boolean) =>
+      jiti.transform({
+        filename: join(dir, "class.js"),
+        source: "class Entity { #secret = 1; }",
+        transformClassProps,
+      });
+
+    expect(transform()).toContain("#secret");
+    expect(transform(true)).not.toContain("#secret");
+    expect(transform(false)).toContain("#secret");
+  });
 });
