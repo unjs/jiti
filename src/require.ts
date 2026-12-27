@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { builtinModules } from "node:module";
 import { fileURLToPath } from "node:url";
 import { extname } from "pathe";
+import { resolveAlias } from "pathe/utils";
 import { jitiInteropDefault, normalizeWindowsImportId } from "./utils";
 import { debug } from "./utils";
 import { jitiResolve } from "./resolve";
@@ -14,6 +15,28 @@ export function jitiRequire(
   opts: JitiResolveOptions & { async: boolean },
 ) {
   const cache = ctx.parentCache || {};
+
+  // Check for virtual modules (e.g., bundled modules in compiled Bun binaries).
+  // This runs before protocol/builtin handling so a virtual module can shadow
+  // a builtin (`fs`, `node:fs`, ...), and uses own-property checks so ids like
+  // `toString` are not matched via `Object.prototype`. An alias pointing at a
+  // virtual module resolves to it as well.
+  const virtualModules = ctx.opts.virtualModules;
+  if (virtualModules) {
+    const aliasedId = ctx.alias ? resolveAlias(id, ctx.alias) : id;
+    const virtualId = Object.hasOwn(virtualModules, id)
+      ? id
+      : aliasedId !== id && Object.hasOwn(virtualModules, aliasedId)
+        ? aliasedId
+        : undefined;
+    if (virtualId !== undefined) {
+      debug(ctx, "[virtual]", virtualId);
+      const mod = virtualModules[virtualId];
+      return opts.async
+        ? Promise.resolve(jitiInteropDefault(ctx, mod))
+        : jitiInteropDefault(ctx, mod);
+    }
+  }
 
   // Check for node:, file:, and data: protocols
   if (id.startsWith("node:")) {
@@ -33,15 +56,6 @@ export function jitiRequire(
   // Check for builtin node module like fs
   if (builtinModules.includes(id) || id === ".pnp.js" /* #24 */) {
     return nativeImportOrRequire(ctx, id, opts.async);
-  }
-
-  // Check for virtual modules (e.g., bundled modules in compiled Bun binaries)
-  if (ctx.opts.virtualModules && id in ctx.opts.virtualModules) {
-    debug(ctx, "[virtual]", id);
-    const mod = ctx.opts.virtualModules[id];
-    return opts.async
-      ? Promise.resolve(jitiInteropDefault(ctx, mod))
-      : jitiInteropDefault(ctx, mod);
   }
 
   // Experimental Bun support
