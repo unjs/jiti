@@ -33,6 +33,7 @@ export function resolveJitiOptions(userOptions: JitiOptions): JitiOptions {
       false,
       true,
     ),
+    transformClassProps: _booleanEnv("JITI_TRANSFORM_CLASS_PROPS", false),
   };
 
   if (jitiDefaults.jsx) {
