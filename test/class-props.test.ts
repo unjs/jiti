@@ -44,7 +44,10 @@ export const create = () => new Entity();
   });
 
   it("respects the option passed to jiti.transform()", () => {
-    const jiti = createJiti(import.meta.url, { fsCache: join(dir, "cache") });
+    const jiti = createJiti(import.meta.url, {
+      fsCache: join(dir, "cache"),
+      transformClassProps: false,
+    });
     const transform = (transformClassProps?: boolean) =>
       jiti.transform({
         filename: join(dir, "class.js"),
