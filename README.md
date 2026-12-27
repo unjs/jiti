@@ -240,7 +240,7 @@ See [`test/fixtures/jsx`](./test/fixtures/jsx) for framework integration example
 - Default: `false`
 - Environment Variable: `JITI_TRANSFORM_CLASS_PROPS`
 
-Enable class properties transformations.
+Transform class properties and private methods. Required for legacy TypeScript decorators on class fields (e.g. MikroORM or TypeORM entities).
 
 ## Development
 

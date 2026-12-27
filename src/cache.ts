@@ -24,6 +24,7 @@ export function getCache(
     `${basename(dirname(topts.filename))}-${filename(topts.filename)}` +
     (ctx.opts.sourceMaps ? "+map" : "") +
     (topts.interopDefault ? ".i" : "") +
+    (ctx.opts.transformClassProps ? ".cp" : "") +
     `.${hash(topts.filename)}` +
     (topts.async ? ".mjs" : ".cjs");
   if (topts.jsx && topts.filename.endsWith("x") /* jsx */) {

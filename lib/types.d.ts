@@ -304,9 +304,11 @@ export interface JitiOptions {
   tsconfigPaths?: boolean | string;
 
   /**
-   * Enable experimental transforms.
+   * Transform class properties and private methods.
    *
-   * You can also use `JITI_TRANSFORM_CLASS_PROPS="true"` environment variable to enable experimental transforms.
+   * Required for legacy TypeScript decorators on class fields.
+   *
+   * You can also use the `JITI_TRANSFORM_CLASS_PROPS=1` environment variable.
    *
    * @default false
    */
