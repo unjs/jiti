@@ -8,6 +8,8 @@ import syntaxClassPropertiesPlugin from "@babel/plugin-syntax-class-properties";
 import syntaxImportAssertionsPlugin from "@babel/plugin-syntax-import-assertions";
 import syntaxJSXPlugin from "@babel/plugin-syntax-jsx";
 import transformExplicitResourceManagementPlugin from "@babel/plugin-transform-explicit-resource-management";
+import transformClassPropertiesPlugin from "@babel/plugin-transform-class-properties";
+import transformPrivateMethodsPlugin from "@babel/plugin-transform-private-methods";
 import transformExportNamespaceFromPlugin from "@babel/plugin-transform-export-namespace-from";
 import transformReactJSX from "@babel/plugin-transform-react-jsx";
 import transformTypeScriptPlugin from "@babel/plugin-transform-typescript";
@@ -20,6 +22,15 @@ import transformModulesPlugin from "./plugins/transform-module";
 import type { TransformOptions, TransformResult } from "./types";
 
 export default function transform(opts: TransformOptions): TransformResult {
+  const transforms = [[transformExportNamespaceFromPlugin]];
+
+  if (opts.transformClassProps) {
+    transforms.push(
+      [transformClassPropertiesPlugin],
+      [transformPrivateMethodsPlugin],
+    );
+  }
+
   const _opts: BabelTransformOptions & { plugins: PluginItem[] } = {
     babelrc: false,
     configFile: false,
@@ -42,7 +53,7 @@ export default function transform(opts: TransformOptions): TransformResult {
       [importMetaEnvPlugin],
       [importMetaResolvePlugin],
       [syntaxClassPropertiesPlugin],
-      [transformExportNamespaceFromPlugin],
+      ...transforms,
       [transformExplicitResourceManagementPlugin],
     ],
   };
@@ -62,7 +73,7 @@ export default function transform(opts: TransformOptions): TransformResult {
         isTSX: opts.jsx && /\.[cm]?tsx$/.test(opts.filename || ""),
       },
     ]);
-    // `unshift` because these plugin must come before `@babel/plugin-syntax-class-properties`
+    // `unshift` because these plugin must come before `@babel/plugin-transform-class-properties`
     _opts.plugins.unshift(
       [transformTypeScriptMetaPlugin],
       [proposalDecoratorsPlugin, { legacy: true }],

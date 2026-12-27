@@ -302,6 +302,17 @@ export interface JitiOptions {
    * @default false
    */
   tsconfigPaths?: boolean | string;
+
+  /**
+   * Transform class properties and private methods.
+   *
+   * Required for legacy TypeScript decorators on class fields.
+   *
+   * You can also use the `JITI_TRANSFORM_CLASS_PROPS=1` environment variable.
+   *
+   * @default false
+   */
+  transformClassProps?: boolean;
 }
 
 interface NodeRequire {
@@ -392,6 +403,10 @@ export interface TransformOptions {
    * @default false
    */
   jsx?: boolean | JSXOptions;
+  /**
+   * @default false
+   */
+  transformClassProps?: boolean;
   babel?: Record<string, any>;
 }
 

@@ -142,7 +142,8 @@ exports[`fixtures > syntax > stdout 1`] = `
 "Optional chaining: undefined
 Nullish coalescing: 0
 Logical or assignment: 50 title is empty.
-Logical nullish assignment: 50 20"
+Logical nullish assignment: 50 20
+Private members: 1"
 `;
 
 exports[`fixtures > top-level-await > stdout 1`] = `"async value works from sub module"`;

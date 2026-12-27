@@ -3,6 +3,12 @@ import { getCache } from "./cache";
 import { debug } from "./utils";
 
 export function transform(ctx: Context, topts: TransformOptions): string {
+  // Resolved here, as the cache key depends on it too
+  topts = {
+    ...topts,
+    transformClassProps:
+      topts.transformClassProps ?? ctx.opts.transformClassProps,
+  };
   let code = getCache(ctx, topts, () => {
     const res = ctx.opts.transform!({
       ...ctx.opts.transformOptions,

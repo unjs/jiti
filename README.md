@@ -234,6 +234,14 @@ Enable JSX support using [`@babel/plugin-transform-react-jsx`](https://babeljs.i
 
 See [`test/fixtures/jsx`](./test/fixtures/jsx) for framework integration examples.
 
+### `transformClassProps`
+
+- Type: Boolean
+- Default: `false`
+- Environment Variable: `JITI_TRANSFORM_CLASS_PROPS`
+
+Transform class properties and private methods. Required for legacy TypeScript decorators on class fields (e.g. MikroORM or TypeORM entities).
+
 ## Development
 
 - Clone this repository
