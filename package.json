@@ -113,7 +113,7 @@
     "eslint": "^10.3.0",
     "eslint-config-unjs": "^0.6.2",
     "estree-walker": "^3.0.3",
-    "etag": "^1.8.1",
+    "etag": "^2.0.0",
     "fast-glob": "^3.3.3",
     "get-tsconfig": "^4.14.0",
     "is-installed-globally": "^1.0.0",
