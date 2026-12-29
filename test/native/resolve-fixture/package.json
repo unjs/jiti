@@ -1,0 +1,8 @@
+{
+  "name": "jiti-native-resolve-fixture",
+  "type": "module",
+  "exports": {
+    "import": "./import.mjs",
+    "require": "./require.cjs"
+  }
+}

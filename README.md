@@ -106,6 +106,15 @@ node --import jiti/register index.ts
 
 You can alias `jiti` to `jiti/native` to directly depend on runtime's [`import.meta.resolve`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/import.meta/resolve) and dynamic [`import()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/import) support. This allows easing up the ecosystem transition to runtime native support by giving the same API of jiti.
 
+On Node.js, pass the calling module's `import.meta` when using native mode to resolve bare package specifiers and package imports (such as `#utils`) from that module:
+
+```js
+import { createJiti } from "jiti/native";
+const jiti = createJiti(import.meta.url, { importMeta: import.meta });
+```
+
+Node.js honors a different parent URL in native ESM resolution only with the `--experimental-import-meta-resolve` flag. For ordinary relative file paths, native mode uses the supplied file parent even without the flag. For bare specifiers, package imports, or custom loader hooks requiring the original specifier and parent context, use the appropriate `importMeta` or the experimental flag.
+
 ## ⚙️ Options
 
 ### `debug`
