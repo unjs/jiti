@@ -27,6 +27,37 @@ describe("virtualModules", () => {
     expect(result).toMatchObject({ default: "hello", foo: 42 });
   });
 
+  it("virtual module shadows a builtin", () => {
+    const jiti = createJiti(import.meta.url, {
+      virtualModules: {
+        path: virtualMod,
+        "node:fs": virtualMod,
+      },
+    });
+    expect(jiti("path")).toMatchObject({ default: "hello", foo: 42 });
+    expect(jiti("node:fs")).toMatchObject({ default: "hello", foo: 42 });
+  });
+
+  it("alias target resolves to a virtual module", () => {
+    const jiti = createJiti(import.meta.url, {
+      alias: { "#virtual": "my-virtual-mod" },
+      virtualModules: {
+        "my-virtual-mod": virtualMod,
+      },
+    });
+    expect(jiti("#virtual")).toMatchObject({ default: "hello", foo: 42 });
+  });
+
+  it("does not resolve Object.prototype keys as virtual modules", () => {
+    const jiti = createJiti(import.meta.url, {
+      virtualModules: {
+        "my-virtual-mod": virtualMod,
+      },
+    });
+    expect(() => jiti("constructor")).toThrow();
+    expect(() => jiti("toString")).toThrow();
+  });
+
   it("falls through to normal resolution when not in virtualModules", () => {
     const jiti = createJiti(import.meta.url, {
       virtualModules: {},
