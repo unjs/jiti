@@ -126,6 +126,14 @@ Filesystem source cache (enabled by default)
 
 By default (when is `true`), jiti uses `node_modules/.cache/jiti` (if exists) or `{TMP_DIR}/jiti`.
 
+The `JITI_FS_CACHE` environment variable is boolean only: set it to `false` to disable the cache. It does not accept a cache directory. To use a custom directory, pass it as the `fsCache` option instead:
+
+```js
+import { createJiti } from "jiti";
+
+const jiti = createJiti(import.meta.url, { fsCache: "./.cache/jiti" });
+```
+
 **Note:** It is recommended that this option be enabled for better performance.
 
 ### `rebuildFsCache`
